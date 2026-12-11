@@ -1,13 +1,62 @@
 use std::{
-    collections::HashMap,
+    collections::{HashMap, HashSet},
     ops::{Add, Mul},
 };
 
 fn main() {
     // day1();
-    day2();
+    // day2();
+    day3();
 }
 
+fn day3() {
+    let input = include_str!("../../aoc-2026/input/day3.txt");
+    // counting the squares
+    // let input = "#.#.#
+    // .....
+    // #.#.#
+    // .....
+    // #.#.#";
+
+    //     let input = "#####
+    // #####
+    // #####
+    // #####
+    // #####";
+
+    let mut trees: HashMap<usize, HashSet<usize>> = HashMap::new();
+    for (y, line) in input.lines().enumerate() {
+        let row_trees = trees.entry(y).or_default();
+        for (x, c) in line.trim().chars().enumerate() {
+            if c == '#' {
+                row_trees.insert(x);
+            }
+        }
+    }
+
+    let mut squares = 0;
+    // generate the pairs
+    for (row, xs) in &trees {
+        for tree_x in xs {
+            for tree_x2 in xs {
+                if tree_x >= tree_x2 {
+                    continue;
+                }
+                let dist = tree_x2 - tree_x;
+                // check down, down right from tree_x using dist
+                if trees
+                    .get(&(row + dist))
+                    .is_some_and(|myset| myset.contains(tree_x) && myset.contains(tree_x2))
+                {
+                    squares += 1;
+                }
+            }
+        }
+    }
+
+    println!("Squares: {}", squares);
+    
+}
 fn day2() {
     let pattern: Vec<char> = "roygbv".chars().collect();
     let mut idx = 0;
