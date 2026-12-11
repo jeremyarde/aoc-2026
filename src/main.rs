@@ -11,18 +11,6 @@ fn main() {
 
 fn day3() {
     let input = include_str!("../../aoc-2026/input/day3.txt");
-    // counting the squares
-    // let input = "#.#.#
-    // .....
-    // #.#.#
-    // .....
-    // #.#.#";
-
-    //     let input = "#####
-    // #####
-    // #####
-    // #####
-    // #####";
 
     let mut trees: HashMap<usize, HashSet<usize>> = HashMap::new();
     for (y, line) in input.lines().enumerate() {
@@ -54,8 +42,40 @@ fn day3() {
         }
     }
 
-    println!("Squares: {}", squares);
-    
+    println!("Part1 (axis-aligned): {}", squares);
+
+    // part 2
+    day3_2(input);
+}
+
+fn day3_2(input: &str) {
+    let mut trees: HashSet<(i32, i32)> = HashSet::new();
+    for (y, line) in input.lines().enumerate() {
+        for (x, c) in line.trim().chars().enumerate() {
+            if c == '#' {
+                trees.insert((x as i32, y as i32));
+            }
+        }
+    }
+
+    let mut squares = 0;
+    for &(x1, y1) in &trees {
+        for &(x2, y2) in &trees {
+            if (x1, y1) == (x2, y2) {
+                continue;
+            }
+
+            // vector each point must follow
+            let dx = x2 - x1;
+            let dy = y2 - y1;
+
+            if trees.contains(&(x1 - dy, y1 + dx)) && trees.contains(&(x2 - dy, y2 + dx)) {
+                squares += 1;
+            }
+        }
+    }
+
+    println!("Part2 (all squares): {}", squares / 4);
 }
 fn day2() {
     let pattern: Vec<char> = "roygbv".chars().collect();
